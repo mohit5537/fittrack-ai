@@ -1,18 +1,34 @@
-import { DarkTheme, DefaultTheme, ThemeProvider } from 'expo-router';
-import * as SplashScreen from 'expo-splash-screen';
+import { DarkTheme, DefaultTheme, Stack, ThemeProvider } from 'expo-router';
+import { SQLiteProvider } from 'expo-sqlite';
+import { Suspense } from 'react';
 import { useColorScheme } from 'react-native';
 
-import { AnimatedSplashOverlay } from '@/components/animated-icon';
-import AppTabs from '@/components/app-tabs';
+import { migrateDatabase } from '@/data/local/database';
+import { AppStateProvider } from '@/shared/app-state';
+import { LoadingScreen } from '@/shared/ui';
 
-SplashScreen.preventAutoHideAsync();
-
-export default function TabLayout() {
+function RootNavigator() {
   const colorScheme = useColorScheme();
+
   return (
     <ThemeProvider value={colorScheme === 'dark' ? DarkTheme : DefaultTheme}>
-      <AnimatedSplashOverlay />
-      <AppTabs />
+      <AppStateProvider>
+        <Stack screenOptions={{ headerShown: false }}>
+          <Stack.Screen name="index" />
+          <Stack.Screen name="onboarding" />
+          <Stack.Screen name="(tabs)" />
+        </Stack>
+      </AppStateProvider>
     </ThemeProvider>
+  );
+}
+
+export default function RootLayout() {
+  return (
+    <Suspense fallback={<LoadingScreen />}>
+      <SQLiteProvider databaseName="fittrack.db" onInit={migrateDatabase} useSuspense>
+        <RootNavigator />
+      </SQLiteProvider>
+    </Suspense>
   );
 }

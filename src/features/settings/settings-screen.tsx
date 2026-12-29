@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { Text, View } from 'react-native';
 
 import { useAppState } from '@/shared/app-state';
@@ -6,6 +7,16 @@ import { Body, BrandMark, Eyebrow, LanguageOption, Page, SurfaceCard, Title, use
 export function SettingsScreen() {
   const { language, setLanguage, t } = useAppState();
   const colors = useAppColors();
+  const [languageError, setLanguageError] = useState(false);
+
+  async function chooseLanguage(nextLanguage: typeof language) {
+    setLanguageError(false);
+    try {
+      await setLanguage(nextLanguage);
+    } catch {
+      setLanguageError(true);
+    }
+  }
 
   return (
     <Page>
@@ -26,8 +37,9 @@ export function SettingsScreen() {
         <Text style={{ color: colors.text, fontSize: 17, fontWeight: '800' }}>{t('language')}</Text>
         <Body>{t('languageBody')}</Body>
         <View style={{ gap: 10, paddingTop: 6 }}>
-          <LanguageOption language="en" label={t('english')} selected={language === 'en'} onPress={setLanguage} />
-          <LanguageOption language="te" label={t('telugu')} selected={language === 'te'} onPress={setLanguage} />
+          <LanguageOption language="en" label={t('english')} selected={language === 'en'} onPress={chooseLanguage} />
+          <LanguageOption language="te" label={t('telugu')} selected={language === 'te'} onPress={chooseLanguage} />
+          {languageError ? <Text accessibilityRole="alert" style={{ color: '#B54747' }}>{t('saveError')}</Text> : null}
         </View>
       </SurfaceCard>
 

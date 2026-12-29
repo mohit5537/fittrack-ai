@@ -1,56 +1,54 @@
-# Welcome to your Expo app 👋
+# FitTrack AI
 
-This is an [Expo](https://expo.dev) project created with [`create-expo-app`](https://www.npmjs.com/package/create-expo-app).
+FitTrack AI is an offline-first Expo and React Native app for workout and meal tracking, progress summaries, and a multilingual AI Coach.
 
-## Get started
-
-1. Install dependencies
-
-   ```bash
-   npm install
-   ```
-
-2. Start the app
-
-   ```bash
-   npx expo start
-   ```
-
-In the output, you'll find options to open the app in a
-
-- [development build](https://docs.expo.dev/develop/development-builds/introduction/)
-- [Android emulator](https://docs.expo.dev/workflow/android-studio-emulator/)
-- [iOS simulator](https://docs.expo.dev/workflow/ios-simulator/)
-- [Expo Go](https://expo.dev/go), a limited sandbox for trying out app development with Expo
-
-You can start developing by editing the files inside the **src/app** directory. This project uses [file-based routing](https://docs.expo.dev/router/introduction).
-
-## Get a fresh project
-
-When you're ready, run:
+## Run locally
 
 ```bash
-npm run reset-project
+npm install
+npx expo start --clear
 ```
 
-This command will move the starter code to the **example** directory and create a blank **src/app** directory where you can start developing.
+Expo starts in LAN mode by default. Scan the terminal QR code with Expo Go while your phone and computer are on the same Wi-Fi network. This app uses Expo SDK 58 and Expo Router. Local workout, meal, goal, and language data is stored in SQLite on the device.
 
-### Other setup steps
+### If Expo Go cannot connect over LAN
 
-- To set up ESLint for linting, run `npx expo lint`, or follow our guide on ["Using ESLint and Prettier"](https://docs.expo.dev/guides/using-eslint/)
-- If you'd like to set up unit testing, follow our guide on ["Unit Testing with Jest"](https://docs.expo.dev/develop/unit-testing/)
-- Learn more about the TypeScript setup in this template in our guide on ["Using TypeScript"](https://docs.expo.dev/guides/typescript/)
+Use an Expo tunnel when the phone and computer cannot reach each other over the local network:
 
-## Learn more
+```bash
+npx expo start --clear --tunnel
+```
 
-To learn more about developing your project with Expo, look at the following resources:
+If Expo reports that `@expo/ngrok` is missing, install the tunnel helper and run the command again:
 
-- [Expo documentation](https://docs.expo.dev/): Learn fundamentals, or go into advanced topics with our [guides](https://docs.expo.dev/guides).
-- [Learn Expo tutorial](https://docs.expo.dev/tutorial/introduction/): Follow a step-by-step tutorial where you'll create a project that runs on Android, iOS, and the web.
+```bash
+npm install --global @expo/ngrok
+```
 
-## Join the community
+Both devices need internet access for tunnel mode. Tunnel URLs are public to anyone who has the URL, so use development data and avoid exposing private services. See the [Expo CLI tunneling guide](https://docs.expo.dev/more/expo-cli/#tunneling) for details.
 
-Join our community of developers creating universal apps.
+## Coach service
 
-- [Expo on GitHub](https://github.com/expo/expo): View our open source platform and contribute.
-- [Discord community](https://chat.expo.dev): Chat with Expo users and ask questions.
+The mobile app does not contain an AI provider key. To connect a backend, copy `.env.example` to `.env` and set `EXPO_PUBLIC_FITTRACK_API_URL` to the backend's base URL. The app sends requests to `POST /v1/coach/messages` with:
+
+```json
+{
+  "message": "User's text, unchanged",
+  "inputStyle": "english | telugu | transliteration | mixed",
+  "language": "en | te"
+}
+```
+
+The backend should return `{ "reply": "..." }`, optionally with a suggestion. A workout suggestion has `kind: "workout"`, `title`, positive integer `durationMinutes`, and `notes`. A meal suggestion has `kind: "meal"`, `description`, and `notes`. The app displays the suggestion for review and only adds it to the local log after the user confirms.
+
+With no service URL configured, the Coach screen stays available and explains that its service is not connected. User text is not sent anywhere.
+
+## Checks
+
+```bash
+npm run lint
+npx tsc --noEmit
+npx expo install --check
+```
+
+The app uses the system appearance for light and dark themes and supports English and Telugu UI text.

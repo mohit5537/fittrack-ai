@@ -1,14 +1,14 @@
 import { router } from 'expo-router';
 import { useState } from 'react';
 import { Text, View } from 'react-native';
-import { useSQLiteContext } from 'expo-sqlite';
 
-import { saveGoal, type GoalType } from '@/data/local/repositories';
+import { useFitnessRepository } from '@/data/repositories/fitness-repository-provider';
+import type { GoalType } from '@/data/repositories/fitness-repository';
 import { useAppState } from '@/shared/app-state';
 import { Body, Eyebrow, GoalOption, Page, PrimaryButton, Title } from '@/shared/ui';
 
 export function GoalScreen() {
-  const db = useSQLiteContext();
+  const repository = useFitnessRepository();
   const { t } = useAppState();
   const [goal, setGoal] = useState<GoalType | null>(null);
   const [saving, setSaving] = useState(false);
@@ -19,7 +19,7 @@ export function GoalScreen() {
     setSaving(true);
     setSaveError(false);
     try {
-      await saveGoal(db, goal);
+      await repository.saveGoal(goal);
       router.replace('/(tabs)');
     } catch {
       setSaveError(true);

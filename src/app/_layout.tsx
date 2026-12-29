@@ -4,6 +4,7 @@ import { Suspense } from 'react';
 import { useColorScheme } from 'react-native';
 
 import { migrateDatabase } from '@/data/local/database';
+import { FitnessRepositoryProvider } from '@/data/repositories/fitness-repository-provider';
 import { AppStateProvider } from '@/shared/app-state';
 import { LoadingScreen } from '@/shared/ui';
 
@@ -12,13 +13,15 @@ function RootNavigator() {
 
   return (
     <ThemeProvider value={colorScheme === 'dark' ? DarkTheme : DefaultTheme}>
-      <AppStateProvider>
-        <Stack screenOptions={{ headerShown: false }}>
-          <Stack.Screen name="index" />
-          <Stack.Screen name="onboarding" />
-          <Stack.Screen name="(tabs)" />
-        </Stack>
-      </AppStateProvider>
+      <FitnessRepositoryProvider>
+        <AppStateProvider>
+          <Stack screenOptions={{ headerShown: false }}>
+            <Stack.Screen name="index" />
+            <Stack.Screen name="onboarding" />
+            <Stack.Screen name="(tabs)" />
+          </Stack>
+        </AppStateProvider>
+      </FitnessRepositoryProvider>
     </ThemeProvider>
   );
 }

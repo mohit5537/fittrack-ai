@@ -1,4 +1,5 @@
 import { router } from 'expo-router';
+import { useState } from 'react';
 import { Text, View } from 'react-native';
 
 import { useAppState } from '@/shared/app-state';
@@ -7,6 +8,16 @@ import { Body, BrandMark, Eyebrow, LanguageOption, Page, PrimaryButton, Title, u
 export function WelcomeScreen() {
   const { language, setLanguage, t } = useAppState();
   const colors = useAppColors();
+  const [languageError, setLanguageError] = useState(false);
+
+  async function chooseLanguage(nextLanguage: typeof language) {
+    setLanguageError(false);
+    try {
+      await setLanguage(nextLanguage);
+    } catch {
+      setLanguageError(true);
+    }
+  }
 
   return (
     <Page>
@@ -24,8 +35,9 @@ export function WelcomeScreen() {
 
       <View style={{ gap: 12 }}>
         <Text style={{ color: colors.text, fontSize: 14, fontWeight: '700', marginBottom: 2 }}>{t('chooseLanguage')}</Text>
-        <LanguageOption language="en" label={t('english')} selected={language === 'en'} onPress={setLanguage} />
-        <LanguageOption language="te" label={t('telugu')} selected={language === 'te'} onPress={setLanguage} />
+        <LanguageOption language="en" label={t('english')} selected={language === 'en'} onPress={chooseLanguage} />
+        <LanguageOption language="te" label={t('telugu')} selected={language === 'te'} onPress={chooseLanguage} />
+        {languageError ? <Text accessibilityRole="alert" style={{ color: '#B54747' }}>{t('saveError')}</Text> : null}
       </View>
 
       <PrimaryButton label={t('continue')} onPress={() => router.push('/onboarding/goal')} />

@@ -7,20 +7,45 @@ import '@/global.css';
 
 import { Platform } from 'react-native';
 
-export const Colors = {
+export const AppPalette = {
   light: {
-    text: '#000000',
-    background: '#ffffff',
-    backgroundElement: '#F0F0F3',
-    backgroundSelected: '#E0E1E6',
-    textSecondary: '#60646C',
+    background: '#F7F6F1',
+    surface: '#FFFFFF',
+    surfaceMuted: '#E6F0E9',
+    text: '#0F3D34',
+    muted: '#62766E',
+    primary: '#134E43',
+    primarySoft: '#E6F0E9',
+    accent: '#C8A96A',
+    border: '#D9E5DC',
   },
   dark: {
-    text: '#ffffff',
-    background: '#000000',
-    backgroundElement: '#212225',
-    backgroundSelected: '#2E3135',
-    textSecondary: '#B0B4BA',
+    background: '#0B1714',
+    surface: '#12231E',
+    surfaceMuted: '#1C352D',
+    text: '#F4F3EA',
+    muted: '#AEC1B7',
+    primary: '#78B7A1',
+    primarySoft: '#1C352D',
+    accent: '#D2B978',
+    border: '#2A473C',
+  },
+} as const;
+
+export const Colors = {
+  light: {
+    text: AppPalette.light.text,
+    background: AppPalette.light.background,
+    backgroundElement: AppPalette.light.surface,
+    backgroundSelected: AppPalette.light.surfaceMuted,
+    textSecondary: AppPalette.light.muted,
+  },
+  dark: {
+    text: AppPalette.dark.text,
+    background: AppPalette.dark.background,
+    backgroundElement: AppPalette.dark.surface,
+    backgroundSelected: AppPalette.dark.surfaceMuted,
+    textSecondary: AppPalette.dark.muted,
   },
 } as const;
 

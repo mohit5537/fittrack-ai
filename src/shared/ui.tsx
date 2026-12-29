@@ -1,34 +1,13 @@
-import { useColorScheme, View, ScrollView, Text, Pressable, StyleSheet, ActivityIndicator } from 'react-native';
+import { useColorScheme, View, ScrollView, Text, TextInput, Pressable, StyleSheet, ActivityIndicator } from 'react-native';
 import type { ReactNode } from 'react';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-import type { GoalType, Language } from '@/data/local/repositories';
+import type { GoalType, Language } from '@/data/repositories/fitness-repository';
+import { AppPalette } from '@/constants/theme';
 import { useAppState } from '@/shared/app-state';
 
-const lightColors = {
-  background: '#F4F7F2',
-  surface: '#FFFFFF',
-  surfaceMuted: '#E9F0E8',
-  text: '#14231B',
-  muted: '#64736A',
-  primary: '#167A57',
-  primarySoft: '#DDF3E5',
-  border: '#DCE6DC',
-};
-
-const darkColors = {
-  background: '#101713',
-  surface: '#1A241E',
-  surfaceMuted: '#25332A',
-  text: '#EFF8F1',
-  muted: '#A5B5AA',
-  primary: '#71D9A1',
-  primarySoft: '#1D3D2D',
-  border: '#34443A',
-};
-
 export function useAppColors() {
-  return useColorScheme() === 'dark' ? darkColors : lightColors;
+  return useColorScheme() === 'dark' ? AppPalette.dark : AppPalette.light;
 }
 
 export function LoadingScreen() {
@@ -37,6 +16,52 @@ export function LoadingScreen() {
     <SafeAreaView style={[styles.loading, { backgroundColor: colors.background }]}>
       <ActivityIndicator color={colors.primary} />
     </SafeAreaView>
+  );
+}
+
+export function SectionHeading({ children }: { children: ReactNode }) {
+  const colors = useAppColors();
+  return <Text style={{ color: colors.text, fontSize: 19, fontWeight: '800' }}>{children}</Text>;
+}
+
+export function TextField({
+  value,
+  onChangeText,
+  placeholder,
+  keyboardType,
+  multiline = false,
+  accessibilityLabel,
+}: {
+  value: string;
+  onChangeText: (value: string) => void;
+  placeholder: string;
+  keyboardType?: 'default' | 'numeric';
+  multiline?: boolean;
+  accessibilityLabel: string;
+}) {
+  const colors = useAppColors();
+  return (
+    <TextInput
+      accessibilityLabel={accessibilityLabel}
+      value={value}
+      onChangeText={onChangeText}
+      placeholder={placeholder}
+      placeholderTextColor={colors.muted}
+      keyboardType={keyboardType}
+      multiline={multiline}
+      textAlignVertical={multiline ? 'top' : 'center'}
+      style={{
+        minHeight: multiline ? 100 : 54,
+        borderRadius: 16,
+        borderWidth: 1,
+        borderColor: colors.border,
+        backgroundColor: colors.surface,
+        color: colors.text,
+        paddingHorizontal: 16,
+        paddingVertical: 14,
+        fontSize: 16,
+      }}
+    />
   );
 }
 

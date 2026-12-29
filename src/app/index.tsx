@@ -1,23 +1,24 @@
 import { Redirect } from 'expo-router';
 import { useEffect, useState } from 'react';
-import { useSQLiteContext } from 'expo-sqlite';
 
-import { getGoal } from '@/data/local/repositories';
+import { useFitnessRepository } from '@/data/repositories/fitness-repository-provider';
 import { LoadingScreen } from '@/shared/ui';
 
 export default function IndexRoute() {
-  const db = useSQLiteContext();
+  const repository = useFitnessRepository();
   const [destination, setDestination] = useState<'/(tabs)' | '/onboarding' | null>(null);
 
   useEffect(() => {
     let active = true;
-    getGoal(db).then((goal) => {
+    repository.getGoal().then((goal) => {
       if (active) setDestination(goal ? '/(tabs)' : '/onboarding');
+    }).catch(() => {
+      if (active) setDestination('/onboarding');
     });
     return () => {
       active = false;
     };
-  }, [db]);
+  }, [repository]);
 
   if (!destination) return <LoadingScreen />;
   return <Redirect href={destination} />;

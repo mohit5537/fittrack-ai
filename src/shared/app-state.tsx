@@ -1,8 +1,8 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
-import { useSQLiteContext } from 'expo-sqlite';
 import { ActivityIndicator, StyleSheet, View } from 'react-native';
 
-import { getSetting, setSetting, type Language } from '@/data/local/repositories';
+import { useFitnessRepository } from '@/data/repositories/fitness-repository-provider';
+import type { Language } from '@/data/repositories/fitness-repository';
 import { translate, type MessageKey } from '@/shared/i18n';
 
 type AppState = {
@@ -15,26 +15,34 @@ type AppState = {
 const AppStateContext = createContext<AppState | null>(null);
 
 export function AppStateProvider({ children }: { children: ReactNode }) {
-  const db = useSQLiteContext();
+  const repository = useFitnessRepository();
   const [language, updateLanguage] = useState<Language>('en');
   const [ready, setReady] = useState(false);
 
   useEffect(() => {
     let active = true;
-    getSetting(db, 'language').then((value) => {
-      if (!active) return;
-      if (value === 'en' || value === 'te') updateLanguage(value);
-      setReady(true);
-    });
+    repository.getSetting('language')
+      .then((value) => {
+        if (!active) return;
+        if (value === 'en' || value === 'te') updateLanguage(value);
+        setReady(true);
+      })
+      .catch(() => {
+        if (!active) return;
+        setReady(true);
+      });
     return () => {
       active = false;
     };
-  }, [db]);
+  }, [repository]);
 
   const setLanguage = useCallback(async (nextLanguage: Language) => {
-    await setSetting(db, 'language', nextLanguage);
-    updateLanguage(nextLanguage);
-  }, [db]);
+    try {
+      await repository.setSetting('language', nextLanguage);
+    } finally {
+      updateLanguage(nextLanguage);
+    }
+  }, [repository]);
 
   const value = useMemo<AppState>(() => ({
     language,
